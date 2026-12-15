@@ -571,6 +571,7 @@ message Options {
   repeated Levels exclude_levels = 65;                             // Levels to exclude within the exclude_polygon at the same index
   uint32 expansion_max_distance = 66;                              // Maximum path distance in meters for expansion. 0 = disabled.
 
-  // GenNavi fork extensions. Numbered from 1001 so upstream additions never collide.
+  // GenNavi fork extensions. Numbers from 1001 are assigned by the fork, far above upstream's
+  // current fields; check for a clash when merging upstream.
   bool include_path_edges = 1001;                                  // Include each leg's directed edges ("path_edges") in the Valhalla serializer response.
 }
