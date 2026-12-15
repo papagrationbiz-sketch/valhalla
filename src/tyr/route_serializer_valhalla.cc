@@ -220,6 +220,37 @@ void locations(const valhalla::Api& api, int route_index, rapidjson::writer_wrap
 }
 
 // Serialize turn lane information
+// The directed edges a leg travels, in order, so clients can tell which roads (and which part of
+// each road) the route uses without map matching the shape again. Field names and units follow
+// trace_attributes' edges, except that both percents are always written.
+void path_edges(const TripLeg& leg, const Options& options, rapidjson::writer_wrapper_t& writer) {
+  const double scale = options.units() == Options::miles ? kMilePerKm : 1.0;
+  writer.start_array("path_edges");
+  for (const auto& node : leg.node()) {
+    if (!node.has_edge()) {
+      continue;
+    }
+    const auto& edge = node.edge();
+    writer.start_object();
+    writer("id", edge.id());
+    writer("way_id", edge.way_id());
+    writer("road_class", std::to_string(static_cast<uint32_t>(edge.road_class())));
+    writer.set_precision(tyr::kDefaultPrecision);
+    writer("length", edge.length_km() * scale);
+    writer("begin_shape_index", edge.begin_shape_index());
+    writer("end_shape_index", edge.end_shape_index());
+    writer.set_precision(tyr::kCoordinatePrecision);
+    writer("source_percent_along", edge.source_along_edge());
+    writer("target_percent_along", edge.target_along_edge());
+    writer.set_precision(tyr::kDefaultPrecision);
+    writer("forward", edge.forward());
+    writer("bridge", edge.bridge());
+    writer("tunnel", edge.tunnel());
+    writer.end_object();
+  }
+  writer.end_array(); // path_edges
+}
+
 void turn_lanes(const TripLeg& leg,
                 const DirectionsLeg_Maneuver& maneuver,
                 rapidjson::writer_wrapper_t& writer) {
@@ -586,6 +617,10 @@ void legs(valhalla::Api& api, int route_index, rapidjson::writer_wrapper_t& writ
         writer(h * unit_factor);
       }
       writer.end_array(); // elevation
+    }
+
+    if (api.options().include_path_edges()) {
+      path_edges(*trip_leg_itr, api.options(), writer);
     }
 
     writer.start_object("summary");
