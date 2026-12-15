@@ -1309,6 +1309,10 @@ void from_json(rapidjson::Document& doc, Options::Action action, Api& api) {
 
   options.set_turn_lanes(rapidjson::get<bool>(doc, "/turn_lanes", options.turn_lanes()));
 
+  // whether to list each leg's directed edges in the Valhalla serializer, default false
+  options.set_include_path_edges(
+      rapidjson::get<bool>(doc, "/include_path_edges", options.include_path_edges()));
+
   // whether to include roundabout_exit maneuvers, default true
   auto roundabout_exits =
       rapidjson::get<bool>(doc, "/roundabout_exits",

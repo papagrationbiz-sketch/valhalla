@@ -263,6 +263,14 @@ AttributesController::AttributesController(const Options& options, bool is_stric
   // Set the edge elevation attributes based on elevation interval being set
   attributes.at(kEdgeElevation) = options.elevation_interval() > 0.0f;
 
+  // "path_edges" must describe every edge truthfully, so filters cannot switch off what it writes
+  if (options.include_path_edges() && options.action() != Options::trace_attributes) {
+    for (const auto& key : {kEdgeId, kEdgeWayId, kEdgeRoadClass, kEdgeLength, kEdgeBeginShapeIndex,
+                            kEdgeEndShapeIndex, kEdgeForward, kEdgeBridge, kEdgeTunnel}) {
+      attributes.at(key) = true;
+    }
+  }
+
   enabled_categories = PrecomputeEnabledCategories(attributes);
 }
 
